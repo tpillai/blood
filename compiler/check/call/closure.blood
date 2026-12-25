@@ -66,7 +66,7 @@ priv fn closure_param_binder(env: Env, expr_id: u64, i: u64, n_params: u64, expe
 /// Check a closure literal in a stored position whose expected type `fn_ty` is a closed `TyNode.Fn`.
 pub fn call_closure_stored(env: Env, mut s: State, r: Request, c: std.meta.Closure, fn_ty: blood.TyId) -> u32 fails { blood.Rejected, blood.Unsupported } {
     let at = site(r.expr)
-    if env.own.node is blood.SigNode.Const || env.own.node is blood.SigNode.Refined {
+    if env.subject_kind is SubjectKind.Const || env.own.node is blood.SigNode.Const || env.own.node is blood.SigNode.Refined {
         fail reject(at, blood.Code.InvalidConstExpression, [])
     }
     let blood.TyNode.Fn { params, ret } = pat_node(s.b.g.types, fn_ty, at)? else { fail gap(at, blood.Feature.Closure) }
