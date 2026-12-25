@@ -93,3 +93,11 @@ test "a mixed-case const receiver takes its value's methods and fields, and owne
     let v = seal_check_last("namespace t; enum Sh { Pt(u64, u64), Nil } fn f() -> Sh { Sh.Pt(1u64, 2u64) }")?
     assert v.def.exprs[0] is std.meta.ExprNode.Call { has_member: true, member: "Pt", args } && args.len() == 2
 }
+
+test "staged const initializer refuses a stored closure literal" {
+    let w = cc_resolve("namespace std.test_probe;\nconst K: u64 = { let g: fn(u64) -> u64 = |x: u64| -> u64 { x + 1 }; g(1) }\n")?
+    assert try { check_const_staged(w.drafts[0], cc_env_of(w.drafts[0].def, w.defs)?)?; false } catch {
+        blood.Rejected { diags } => diags.len() >= 1 && diags[0].code is blood.Code.InvalidConstExpression
+        _ => ?
+    }
+}
